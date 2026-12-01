@@ -46,7 +46,7 @@ Windows launch the distribution at sign-in. Save this as
 window hidden; window style `0` runs it invisibly.
 
 ```vbscript
-CreateObject("WScript.Shell").Run "wsl.exe -d Ubuntu-24.04 --exec /bin/true", 0, False
+CreateObject("WScript.Shell").Run "wsl.exe -d Ubuntu-24.04 --exec /bin/sleep infinity", 0, False
 ```
 
 Register it as a logon task in PowerShell (no administrator rights needed):
@@ -61,8 +61,11 @@ Register-ScheduledTask -TaskName 'Start WSL for aitop' `
       -ExecutionTimeLimit ([TimeSpan]::Zero))
 ```
 
-`/bin/true` exits immediately; the distribution keeps running because systemd
-is PID 1 and the lingering user manager holds aitop open. The dashboard is
+The `sleep infinity` matters. WSL terminates a distribution about 30 seconds
+after its last `wsl.exe` client exits, even with systemd and lingering keeping
+services running, so a launcher that exits at once (such as `--exec /bin/true`)
+starts aitop only for WSL to kill it shortly after. The hidden `sleep` keeps
+one client attached for the whole Windows session. The dashboard is
 then reachable at `http://localhost:8787` after sign-in without opening a
 terminal. This triggers at sign-in, not at boot: Windows must reach your
 desktop first. Remove it with
