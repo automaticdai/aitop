@@ -15,5 +15,5 @@ For Web, use the [web demo config](screenshot_web.toml):
 aitop --headless --mock --config docs/screenshot_web.toml
 ```
 
-Open `http://localhost:8788` with a 1440-pixel-wide browser window and dark mode,
+Open `http://localhost:8788` with a 1440-pixel-wide browser window in light mode,
 then capture the dashboard to `docs/screenshot_web.png`.
