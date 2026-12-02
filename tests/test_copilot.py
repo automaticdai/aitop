@@ -53,8 +53,25 @@ def test_credit_and_unlimited_pools_render_without_fake_percentages():
     assert wire["groups"][1]["monthly"]["remaining_value"] == "Unlimited"
     for remaining in (True, False):
         text = render_snapshot(snap, display=QuotaDisplay(show_remaining=remaining))
-        assert "AI credits" in text and "monthly" in text and "Unlimited" in text
+        assert "AI credits" in text and "Unlimited" in text
         assert "Remaining unknown" not in text and "????" not in text
+
+
+def test_pools_render_as_one_compact_row_each():
+    snap = CopilotProvider.parse({"quota_snapshots": {
+        "premium_interactions": {"entitlement": 300, "remaining": 225},
+        "chat": {"unlimited": True},
+        "completions": {"unlimited": True},
+    }})
+    lines = render_snapshot(snap, display=QuotaDisplay(show_remaining=True)).splitlines()
+    rows = [line for line in lines if any(name in line for name in ("Premium requests", "Chat", "Completions"))]
+    assert len(rows) == 3
+    # The pool name is the label -- no "monthly" row under a pool heading,
+    # and no blank separator lines between pools.
+    assert not any("monthly" in line for line in lines)
+    assert all(line.strip() for line in lines[lines.index(rows[0]):])
+    # One label column, so the values start at the same place on every row.
+    assert rows[1].index("Unlimited") == rows[2].index("Unlimited")
 
 
 def test_legacy_free_quotas_and_zero_remaining():

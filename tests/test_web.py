@@ -936,6 +936,20 @@ def test_claude_per_model_limit_renders_as_one_row_without_a_divided_section():
     assert html.index("67.0% left") < html.index("weekly (Fable)") < html.index("36.0% left")
 
 
+def test_copilot_pools_render_as_one_row_each_on_the_web():
+    snap = UsageSnapshot("copilot", groups=[QuotaGroup("Premium requests", monthly=Quota(25, 100, "%")),
+                                            QuotaGroup("Chat", monthly=Quota(0, 0, "%", unlimited=True))])
+    d = snapshot_to_dict(snap)
+    assert d["flat_groups"] is True
+    config = Config.defaults()
+    config.layout.adaptive = True
+    config.providers["copilot"].enabled = True  # opt-in, so off by default
+    html = _render_in_js(config, [d], "")["html"]
+    assert ">Premium requests<" in html and ">Chat<" in html and "75.0% left" in html
+    assert "monthly" not in html
+    assert 'class="group"' not in html and "group-label" not in html
+
+
 def test_gemini_groups_still_render_as_titled_sections_on_the_web():
     snap = UsageSnapshot("gemini", groups=[QuotaGroup("Gemini", weekly=Quota(6, 100, "%")),
                                            QuotaGroup("Claude & GPT-OSS", weekly=Quota(35, 100, "%"))])

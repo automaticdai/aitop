@@ -238,7 +238,8 @@ def format_remaining_value(q: Quota) -> str:
     return f"{remaining:g}/{q.limit:g} {q.unit} left ({pct:.1f}%)"
 
 
-def _quota_cell(label: str, q: Quota, width: int | None = None, display: QuotaDisplay = QuotaDisplay()) -> list[tuple[str, int]]:
+def _quota_cell(label: str, q: Quota, width: int | None = None, display: QuotaDisplay = QuotaDisplay(),
+                label_width: int = LABEL_WIDTH) -> list[tuple[str, int]]:
     """One quota's lines as (markup, visible width) pairs.
 
     The visible width is computed from the *unstyled* text because the markup
@@ -251,7 +252,7 @@ def _quota_cell(label: str, q: Quota, width: int | None = None, display: QuotaDi
     pct = remaining_pct(q) if display.show_remaining else q.pct
     # A label longer than the usual column ("weekly (Fable)") takes the room
     # it needs out of its own bar rather than overflowing the card.
-    label_width = max(LABEL_WIDTH, len(label) + 1)
+    label_width = max(label_width, len(label) + 1)
     bar = "" if q.unlimited else render_bar(pct, _fit_bar(width, value, label_width))
     head = f"{label:<{label_width}}{bar} {value}"
     lines = [(f"{escape(label):<{label_width + len(escape(label)) - len(label)}}[{color}]{bar}[/{color}] {escape(value)}", len(head))]
@@ -267,8 +268,9 @@ def _quota_cell(label: str, q: Quota, width: int | None = None, display: QuotaDi
     return lines
 
 
-def _quota_line(label: str, q: Quota, width: int | None = None, display: QuotaDisplay = QuotaDisplay()) -> list[str]:
-    return [markup for markup, _ in _quota_cell(label, q, width, display)]
+def _quota_line(label: str, q: Quota, width: int | None = None, display: QuotaDisplay = QuotaDisplay(),
+                label_width: int = LABEL_WIDTH) -> list[str]:
+    return [markup for markup, _ in _quota_cell(label, q, width, display, label_width)]
 
 
 def daily_label(provider: str) -> str:
@@ -295,21 +297,34 @@ def flat_groups(provider: str) -> bool:
     get a heading (and, on the web, a divider). Claude's are per-model caps
     on the *same* weekly window as the row above them -- one bar each -- so a
     heading plus a "weekly" row spends two lines saying what one can:
-    "weekly (Fable)". Shared with the web view so both surfaces agree.
+    "weekly (Fable)". Copilot's pools (premium requests, chat, completions)
+    each hold a single monthly quota, usually two of them "Unlimited", so a
+    heading, a "monthly" row and a blank line apiece tripled the card's
+    height for three readings. Shared with the web view so both surfaces agree.
     """
-    return provider == "claude"
+    return provider in ("claude", "copilot")
 
 
-def flat_group_label(window: str, group_label: str) -> str:
+def flat_group_label(window: str, group_label: str, provider: str | None = None) -> str:
+    # Every Copilot pool is monthly, so the window adds nothing: the pool's
+    # own name is the whole label ("Chat", not "monthly (Chat)").
+    if provider == "copilot" and group_label:
+        return group_label
     return f"{window} ({group_label})" if group_label else window
 
 
-def _flat_group_lines(groups: list[QuotaGroup], width: int | None, display: QuotaDisplay) -> list[str]:
+def _flat_group_lines(groups: list[QuotaGroup], width: int | None, display: QuotaDisplay,
+                      provider: str | None = None) -> list[str]:
+    rows = [(flat_group_label(window, group.label, provider), quota)
+            for group in groups
+            for window, quota in (("daily", group.daily), ("weekly", group.weekly), ("monthly", group.monthly))
+            if quota is not None]
+    # One label column for the block, so the values line up down the card
+    # rather than each starting wherever its own label happens to end.
+    label_width = max([LABEL_WIDTH, *(len(label) + 1 for label, _ in rows)])
     lines: list[str] = []
-    for group in groups:
-        for window, quota in (("daily", group.daily), ("weekly", group.weekly), ("monthly", group.monthly)):
-            if quota is not None:
-                lines.extend(_quota_line(flat_group_label(window, group.label), quota, width, display))
+    for label, quota in rows:
+        lines.extend(_quota_line(label, quota, width, display, label_width))
     return lines
 
 
@@ -428,7 +443,7 @@ def _value_lines(snap: UsageSnapshot, width: int | None = None, display: QuotaDi
         lines.extend(_quota_line("monthly", snap.monthly, width, display))
     flat = flat_groups(snap.provider)
     if flat:
-        lines.extend(_flat_group_lines(_visible_groups(snap, display), width, display))
+        lines.extend(_flat_group_lines(_visible_groups(snap, display), width, display, snap.provider))
     if snap.balance is not None:
         b = snap.balance
         lines.append(f"balance  {b.amount:.2f} {escape(b.currency)}")

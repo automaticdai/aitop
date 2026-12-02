@@ -1322,11 +1322,13 @@ INDEX_HTML = """<!doctype html>
       if (s.weekly) body += quotaRow("weekly", s.weekly);
       if (s.monthly) body += quotaRow("monthly", s.monthly);
       if (s.flat_groups && (showClaudeModels || s.provider !== "claude")) {
-        // Per-model caps on the same window as the rows above (Claude's
-        // "Fable" weekly limit): one more row each, no heading or divider.
+        // One row per pool, no heading or divider: Claude's per-model caps
+        // read "weekly (Fable)", and Copilot's all-monthly pools just their
+        // own name (render.flat_group_label).
         (s.groups || []).forEach(g => {
           [["daily", g.daily], ["weekly", g.weekly], ["monthly", g.monthly]].forEach(([w, q]) => {
-            if (q) body += quotaRow(g.label ? w + " (" + g.label + ")" : w, q);
+            const label = !g.label ? w : s.provider === "copilot" ? g.label : w + " (" + g.label + ")";
+            if (q) body += quotaRow(label, q);
           });
         });
       }
