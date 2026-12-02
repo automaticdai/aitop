@@ -37,7 +37,7 @@ _DOT = "●"
 DISPLAY_NAME = {
     "claude": "Claude Code",
     "codex": "Codex",
-    "gemini": "Antigravity (agy)",
+    "gemini": "Antigravity",
     "deepseek": "DeepSeek",
     "copilot": "GitHub Copilot",
     "glm": "GLM",
@@ -47,6 +47,7 @@ DISPLAY_NAME = {
     "openai": "OpenAI Platform",
     "anthropic": "Claude Platform",
     "grok": "Grok",
+    "xai": "xAI Platform",
 }
 
 # A minimal 4-col x 5-row block-letter font, used to spell out the company
@@ -113,6 +114,8 @@ LOGOS = {
     "openai": f"[#10A37F]{_text_art('OPENAI')}[/]",
     "anthropic": f"[#D97757]{_text_art('ANTHROPIC')}[/]",
     "grok": f"[#A1A1AA]{_text_art('XAI')}[/]",  # xAI's mark is monochrome; grey reads on light and dark
+    # Same company as the Grok card; the border title tells them apart.
+    "xai": f"[#A1A1AA]{_text_art('XAI')}[/]",
 }
 
 # Drawn width of each wordmark: 4 columns per glyph plus a separating space
@@ -133,6 +136,7 @@ LOGO_WIDTH = {
     "openai": 5 * len("OPENAI") - 1,
     "anthropic": 5 * len("ANTHROPIC") - 1,
     "grok": 5 * len("XAI") - 1,
+    "xai": 5 * len("XAI") - 1,
 }
 
 

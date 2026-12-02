@@ -111,7 +111,7 @@ class GeminiProvider:
             "gemini",
             ok=True,
             groups=groups,
-            client_info="Antigravity (agy)",
+            client_info="Antigravity",
             raw={"screen": text},
         )
 

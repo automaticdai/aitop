@@ -44,7 +44,7 @@ def test_display_name_maps_internal_keys_to_shown_text():
     assert DISPLAY_NAME == {
         "claude": "Claude Code",
         "codex": "Codex",
-        "gemini": "Antigravity (agy)",
+        "gemini": "Antigravity",
         "deepseek": "DeepSeek",
         "copilot": "GitHub Copilot",
         "glm": "GLM",
@@ -54,6 +54,7 @@ def test_display_name_maps_internal_keys_to_shown_text():
         "openai": "OpenAI Platform",
         "anthropic": "Claude Platform",
         "grok": "Grok",
+        "xai": "xAI Platform",
     }
     # Two companies own two cards each, so the shown text is what tells them
     # apart: the CLI card names the tool, the API card names the platform.

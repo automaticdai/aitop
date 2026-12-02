@@ -49,7 +49,7 @@ def test_parse_client_info_names_the_agy_client():
     # agy's /usage panel carries no version banner to parse, so the client
     # line is name-only (matching DISPLAY_NAME) rather than fabricated.
     snap = GeminiProvider.parse(FIXTURE)
-    assert snap.client_info == "Antigravity (agy)"
+    assert snap.client_info == "Antigravity"
 
 
 def test_parse_ignores_other_model_groups_sharing_the_screen():

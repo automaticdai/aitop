@@ -1,6 +1,6 @@
 # aitop
 
-Monitor **Claude Code, Codex, Grok Build, GitHub Copilot, Antigravity (agy), DeepSeek, GLM, OpenRouter, Kimi, MiniMax, OpenAI Platform, and Claude Platform** from your terminal or browser. See remaining quota, reset countdowns, account balances, and API spend in one place.
+Monitor **Claude Code, Codex, Grok Build, GitHub Copilot, Antigravity, DeepSeek, GLM, OpenRouter, Kimi, MiniMax, OpenAI Platform, Claude Platform, and xAI Platform** from your terminal or browser. See remaining quota, reset countdowns, account balances, and API spend in one place.
 
 See the [v1.2.1 release notes](CHANGELOG.md) for highlights and upgrade instructions.
 
@@ -73,8 +73,9 @@ To run automatically when WSL starts, follow the [service setup guide](docs/wsl.
 | MiniMax | API key in **Menu**, or `MINIMAX_API_KEY`; choose a region | HTTPS Token Plan quota API |
 | OpenAI Platform | **Admin** or `api.usage.read`-scoped key in **Menu**, or `OPENAI_ADMIN_KEY` | HTTPS Costs API |
 | Claude Platform | **Admin** or organization-scoped key in **Menu**, or `ANTHROPIC_ADMIN_KEY` | HTTPS cost report API |
+| xAI Platform | Team **management** key in **Menu**, or `XAI_MANAGEMENT_KEY` | HTTPS Management API (prepaid balance and usage) |
 
-Run each CLI once to log in before starting aitop. The `agy` CLI is required for Antigravity; the desktop app alone is insufficient. DeepSeek, OpenRouter, and Kimi show an account balance rather than a quota bar; OpenAI Platform and Claude Platform show spend alone.
+Run each CLI once to log in before starting aitop. The `agy` CLI is required for Antigravity; the desktop app alone is insufficient. DeepSeek, OpenRouter, and Kimi show an account balance rather than a quota bar; OpenAI Platform and Claude Platform show spend alone; xAI Platform shows both a prepaid balance and spend.
 
 Enable **GitHub Copilot** under **Menu → Providers** after signing in to GitHub on the machine running aitop. It is off by default to preserve existing layouts. For the TUI, set `[providers.copilot] enabled = true` and use an adaptive layout or leave a grid cell for it. Copilot shows monthly premium-request or AI-credit, chat, and completion pools when available; unlimited pools are labelled explicitly. The adapter uses the internal [entitlement API used by VS Code](https://github.com/microsoft/vscode/blob/main/src/vs/workbench/services/chat/common/chatEntitlementService.ts), which may change. It reads quotas without making model requests or saving GitHub credentials in aitop's config. Environment tokens take precedence over the GitHub CLI login, in the order listed above.
 
@@ -94,7 +95,9 @@ Enable **OpenAI Platform** and **Claude Platform** under **Menu → Providers** 
 
 Both endpoints belong to their vendor's admin API and refuse an ordinary inference key. An organization admin key always works (`sk-admin-…` for OpenAI, `sk-ant-admin01-…` for Anthropic), and each vendor also accepts a narrower credential: OpenAI takes any restricted key carrying the `api.usage.read` scope, and Anthropic any key scoped to the organization rather than a single workspace. A plain OpenAI project key (`sk-proj-…`) answers 403 and a standard Anthropic key (`sk-ant-api03-…`) answers 401. Anthropic's admin API is also unavailable to individual accounts that have not set up an organization. That is also why `OPENAI_ADMIN_KEY` and `ANTHROPIC_ADMIN_KEY` are read *before* `OPENAI_API_KEY` and `ANTHROPIC_API_KEY`: the plain names are usually already exported with an inference key. Windows are UTC calendar windows — today, from Monday, and from the 1st — because both APIs bucket their days in UTC. These integrations only read cost data; they do not make model requests.
 
-Note the pairing: **Codex** and **Claude Code** are the CLI subscription cards, while **OpenAI Platform** and **Claude Platform** are the pay-as-you-go API cards for the same two companies. A subscription's usage does not appear on the platform card, and API spend does not appear on the CLI card.
+Enable **xAI Platform** under **Menu → Providers** and enter a management key; it is off by default. Create one in the [xAI Console](https://console.x.ai) under **Settings → Management Keys**, scoped to your team. aitop asks xAI which team the key belongs to, so there is no team ID to enter. The card shows the team's prepaid credit and what it has been charged today, this week, and this month, read from the [Management API's billing routes](https://docs.x.ai/developers/rest-api-reference/management/billing). An ordinary inference key (`xai-…`) is refused there, so `XAI_API_KEY` is never read; only `XAI_MANAGEMENT_KEY` is. An organization-scoped key has no team to read and is reported as such. A team that has never bought prepaid credit is billed postpaid and shows spend alone. xAI's ledger records purchases as negative and spend as positive, and aitop shows the negated total as credit left; that convention comes from xAI's reference docs and has not yet been checked against a live account. If a key can read usage but not the ledger, the card keeps the spend and drops the balance. Windows are UTC calendar windows, as for the other platform cards. This integration only reads billing data; it does not make model requests or top up credit.
+
+Note the pairing: **Codex** and **Claude Code** are the CLI subscription cards, while **OpenAI Platform** and **Claude Platform** are the pay-as-you-go API cards for the same two companies. **Grok** (Grok Build) and **xAI Platform** are the same pairing for xAI. A subscription's usage does not appear on the platform card, and API spend does not appear on the CLI card.
 
 GLM also accepts `ZAI_API_KEY` for the Global region or `ZHIPU_API_KEY` for China, after `GLM_API_KEY`. Saved keys take precedence. When running aitop as a service, set environment keys in that service's environment, or use the Menu. API key fields stay blank after saving and are disabled when their provider is off.
 
