@@ -4,7 +4,8 @@
 
 - Add an xAI Platform card for the xAI API. It shows the team's prepaid credit and what the team has been charged today, this week, and this month, read from xAI's Management API with a team management key (from **console.x.ai → Settings → Management Keys**). Set the key under **Menu → Providers → xAI Platform** or in `XAI_MANAGEMENT_KEY`. The card is opt-in, and it is separate from the Grok card, which reads the Grok Build subscription.
 - Show Antigravity's card as **Antigravity** rather than **Antigravity (agy)**.
-- Make the GitHub Copilot card compact. Each pool is now one row named after it (`Premium requests`, `Chat`, `Completions`) rather than a heading over a `monthly` row with a blank line between pools, in both the web view and the terminal UI.
+- Make the GitHub Copilot card compact. Each pool is now one row named after it (`Premium requests`, `Chat`, `Completions`) rather than a heading over a `monthly` row with a blank line between pools, in both the web view and the terminal UI. A reset date every pool shares is shown once, under the last row.
+- Remove the dashed line at the top of the Antigravity card in the web view.
 
 ## v1.7 — 2026-12-01
 

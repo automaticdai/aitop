@@ -929,7 +929,7 @@ def test_claude_per_model_limit_renders_as_one_row_without_a_divided_section():
     html = _render_in_js(Config.defaults(), [d], "")["html"]
     assert "weekly (Fable)" in html
     assert "36.0% left" in html  # the web view shows remaining by default
-    # No titled, dashed-bordered section for it.
+    # No titled section for it.
     assert 'class="group"' not in html
     assert "group-label" not in html
     # ...and it comes straight after the all-models weekly row.
@@ -948,6 +948,19 @@ def test_copilot_pools_render_as_one_row_each_on_the_web():
     assert ">Premium requests<" in html and ">Chat<" in html and "75.0% left" in html
     assert "monthly" not in html
     assert 'class="group"' not in html and "group-label" not in html
+
+
+def test_a_shared_reset_note_is_shown_once_on_the_web():
+    note = "Resets 2027-01-01T00:00:00+00:00"
+    snap = UsageSnapshot("copilot", groups=[QuotaGroup("Chat", monthly=Quota(0, 100, "%", note)),
+                                            QuotaGroup("Completions", monthly=Quota(0, 100, "%", note))])
+    config = Config.defaults()
+    config.layout.adaptive = True
+    config.providers["copilot"].enabled = True
+    html = _render_in_js(config, [snapshot_to_dict(snap)], "")["html"]
+    card = re.search(r'<section class="card" data-provider="copilot".*?</section>', html, re.S).group(0)
+    assert card.count('class="note"') == 1
+    assert card.index(">Completions<") < card.index('class="note"')
 
 
 def test_gemini_groups_still_render_as_titled_sections_on_the_web():

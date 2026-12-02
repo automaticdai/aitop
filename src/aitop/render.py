@@ -313,6 +313,19 @@ def flat_group_label(window: str, group_label: str, provider: str | None = None)
     return f"{window} ({group_label})" if group_label else window
 
 
+def shared_reset_once(rows: list[tuple[str, Quota]]) -> list[tuple[str, Quota]]:
+    """Keep a reset note only on the last row when every row has the same one.
+
+    Copilot's pools all renew on the same day, so repeating "Reset in 29d"
+    under each bar spends a line per pool restating one fact. Notes that
+    differ are kept as they are. Mirrored by the web view's flat rows.
+    """
+    notes = {quota.reset_note for _, quota in rows}
+    if len(rows) < 2 or len(notes) != 1 or None in notes:
+        return rows
+    return [(label, replace(quota, reset_note=None)) for label, quota in rows[:-1]] + rows[-1:]
+
+
 def _flat_group_lines(groups: list[QuotaGroup], width: int | None, display: QuotaDisplay,
                       provider: str | None = None) -> list[str]:
     rows = [(flat_group_label(window, group.label, provider), quota)
@@ -322,6 +335,7 @@ def _flat_group_lines(groups: list[QuotaGroup], width: int | None, display: Quot
     # One label column for the block, so the values line up down the card
     # rather than each starting wherever its own label happens to end.
     label_width = max([LABEL_WIDTH, *(len(label) + 1 for label, _ in rows)])
+    rows = shared_reset_once(rows)
     lines: list[str] = []
     for label, quota in rows:
         lines.extend(_quota_line(label, quota, width, display, label_width))

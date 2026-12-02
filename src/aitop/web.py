@@ -434,7 +434,10 @@ INDEX_HTML = """<!doctype html>
      wide enough and reflows them back to stacked when it isn't -- the same
      responsive behaviour the TUI does by measuring its own width. */
   .groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); column-gap: 16px; }
-  .group { margin-top: 12px; padding-top: 8px; border-top: 1px dashed var(--border); }
+  /* No divider: the pool's own heading marks where it starts, and on a card
+     whose body is only pools (Antigravity) a rule above the first one read
+     as a stray line under the caption. */
+  .group { margin-top: 12px; }
   /* Dimmed to match the TUI: the label names the pool, the bars under it
      carry the actual reading. */
   .group-label { font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
@@ -1325,11 +1328,19 @@ INDEX_HTML = """<!doctype html>
         // One row per pool, no heading or divider: Claude's per-model caps
         // read "weekly (Fable)", and Copilot's all-monthly pools just their
         // own name (render.flat_group_label).
+        const rows = [];
         (s.groups || []).forEach(g => {
           [["daily", g.daily], ["weekly", g.weekly], ["monthly", g.monthly]].forEach(([w, q]) => {
             const label = !g.label ? w : s.provider === "copilot" ? g.label : w + " (" + g.label + ")";
-            if (q) body += quotaRow(label, q);
+            if (q) rows.push([label, q]);
           });
+        });
+        // A reset note every row shares is shown once, under the last row
+        // (render.shared_reset_once).
+        const notes = new Set(rows.map(([, q]) => q.reset_note || null));
+        const shared = rows.length > 1 && notes.size === 1 && !notes.has(null);
+        rows.forEach(([label, q], i) => {
+          body += quotaRow(label, shared && i < rows.length - 1 ? {...q, reset_note: null, reset_countdown: null} : q);
         });
       }
       if (s.balance) {

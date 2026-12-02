@@ -197,3 +197,14 @@ def test_copilot_is_opt_in_and_menu_enable_persists_and_expands_grid(tmp_path):
     assert provider.timeout_s == 15
     mock = asyncio.run(MockProvider("copilot").fetch())
     assert mock.ok and mock.groups[0].monthly is not None
+
+
+def test_a_shared_reset_note_is_shown_once():
+    snap = CopilotProvider.parse({"quota_reset_date_utc": "2027-01-01T00:00:00Z", "quota_snapshots": {
+        "chat": {"entitlement": 100, "remaining": 100},
+        "completions": {"entitlement": 100, "remaining": 100},
+    }})
+    text = render_snapshot(snap, display=QuotaDisplay(show_remaining=True))
+    assert text.count("Resets 2027-01-01") == 1
+    # ...and it sits under the last row, after both bars.
+    assert text.index("Completions") < text.index("Resets 2027-01-01")
