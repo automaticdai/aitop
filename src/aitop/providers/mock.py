@@ -34,6 +34,11 @@ class MockProvider:
                                  balance=Balance(42.13, "USD"),
                                  spend=[Spend("today", 1.2, "USD"), Spend("this week", 8.44, "USD"),
                                         Spend("this month", 31.02, "USD")])
+        if self.name == "xai":
+            return UsageSnapshot(self.name, client_info="xAI Platform API",
+                                 balance=Balance(18.40, "USD"),
+                                 spend=[Spend("today", 0.62, "USD"), Spend("this week", 4.17, "USD"),
+                                        Spend("this month", 11.6, "USD")])
         if self.name == "gemini":
             return UsageSnapshot(self.name, groups=_MOCK_GEMINI_GROUPS)
         if self.name == "grok":

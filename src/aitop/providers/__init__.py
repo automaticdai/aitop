@@ -12,6 +12,7 @@ from .minimax import MiniMaxProvider
 from .mock import MockProvider
 from .openai import OpenAIProvider
 from .openrouter import OpenRouterProvider
+from .xai import XAIProvider
 from .glm import GLMProvider
 from .grok import GrokProvider
 
@@ -29,8 +30,8 @@ def build_providers(config: Config, mock: bool = False) -> list:
             provider = DeepSeekProvider(api_key=config.providers[name].api_key)
         elif name == "openrouter":
             provider = OpenRouterProvider(api_key=config.providers[name].api_key)
-        elif name in ("openai", "anthropic"):
-            adapter = {"openai": OpenAIProvider, "anthropic": AnthropicProvider}[name]
+        elif name in ("openai", "anthropic", "xai"):
+            adapter = {"openai": OpenAIProvider, "anthropic": AnthropicProvider, "xai": XAIProvider}[name]
             provider = adapter(api_key=config.providers[name].api_key)
         elif name in ("glm", "kimi", "minimax"):
             adapter = {"glm": GLMProvider, "kimi": KimiProvider, "minimax": MiniMaxProvider}[name]

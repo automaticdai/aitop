@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Add an xAI Platform card for the xAI API. It shows the team's prepaid credit and what the team has been charged today, this week, and this month, read from xAI's Management API with a team management key (from **console.x.ai → Settings → Management Keys**). Set the key under **Menu → Providers → xAI Platform** or in `XAI_MANAGEMENT_KEY`. The card is opt-in, and it is separate from the Grok card, which reads the Grok Build subscription.
+- Show Antigravity's card as **Antigravity** rather than **Antigravity (agy)**.
+
 ## v1.7 — 2026-12-01
 
 - Add an option to hide Claude's per-model weekly limits. Turn off **Per-model weekly limits (Fable)** under **Menu → Providers → Claude Code**, or set `show_claude_model_limits = false`, and the Claude card shows only its session and all-models weekly rows. It applies in both the web view and the terminal UI and defaults to on.

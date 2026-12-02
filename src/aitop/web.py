@@ -403,7 +403,8 @@ INDEX_HTML = """<!doctype html>
   .provider-title { display: flex; align-items: center; gap: 12px; min-width: 0; }
   .provider-logo { display: block; width: 32px; height: 32px; flex-shrink: 0; object-fit: contain; }
   @media (prefers-color-scheme: dark) { .provider-logo.codex, .provider-logo.copilot, .provider-logo.glm, .provider-logo.openrouter, .provider-logo.kimi,
-    .provider-logo.openai, .provider-logo.anthropic, .provider-logo.grok { filter: invert(1); } }
+    .provider-logo.openai, .provider-logo.anthropic, .provider-logo.grok,
+    .provider-logo.xai { filter: invert(1); } }
   /* Client-info caption at the top of the card body -- same placement and
      muted treatment as the TUI's line under the logo. */
   .client-info { font-size: 12px; color: var(--muted); margin-bottom: 20px; }
@@ -680,6 +681,17 @@ INDEX_HTML = """<!doctype html>
               <p class="muted hint">Needs an admin key (sk-ant-admin01-…) or an organization-scoped key. A standard or workspace key is refused.</p>
             </div>
           </div>
+          <div class="provider-setting" data-provider="xai">
+            <div id="provider-toggle-xai"></div>
+            <div class="provider-options" id="xai-options" hidden>
+              <div class="api-key-row">
+                <label for="xai-api-key">Management key</label>
+                <input id="xai-api-key" type="password" autocomplete="new-password" spellcheck="false"
+                       maxlength="512" placeholder="Set key">
+              </div>
+              <p class="muted hint">Needs a team management key from console.x.ai → Settings → Management Keys. An inference key (xai-…) is refused.</p>
+            </div>
+          </div>
         </div>
       </section>
       <section class="menu-section" id="menu-panel-layouts" role="tabpanel" aria-labelledby="menu-tab-layouts" hidden>
@@ -727,7 +739,7 @@ INDEX_HTML = """<!doctype html>
     const saveStatus = document.getElementById("settings-save-status");
     const apiKeyInput = document.getElementById("deepseek-api-key");
     const retrySettings = document.getElementById("retry-settings");
-    const keyedProviders = ['deepseek', 'glm', 'openrouter', 'kimi', 'minimax', 'openai', 'anthropic'];
+    const keyedProviders = ['deepseek', 'glm', 'openrouter', 'kimi', 'minimax', 'openai', 'anthropic', 'xai'];
     const regionalProviders = ['glm', 'kimi', 'minimax'];
     // Providers whose row owns a collapsible section. Gemini's is a display
     // preference; the rest are credentials.

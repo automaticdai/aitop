@@ -16,22 +16,28 @@ import tomlkit
 CWD_CONFIG_PATH = Path("config.toml")
 USER_CONFIG_PATH = Path.home() / ".config" / "aitop" / "config.toml"
 PROVIDER_NAMES = ("claude", "codex", "gemini", "deepseek", "copilot", "glm", "openrouter", "kimi", "minimax",
-                  "openai", "anthropic", "grok")
+                  "openai", "anthropic", "grok", "xai")
 
-API_KEY_PROVIDERS = ("deepseek", "glm", "openrouter", "kimi", "minimax", "openai", "anthropic")
+API_KEY_PROVIDERS = ("deepseek", "glm", "openrouter", "kimi", "minimax", "openai", "anthropic", "xai")
 # Providers whose credential has to be an *admin* key: the vendor cost APIs
 # they poll reject an ordinary inference key, so the environment fallbacks
 # read the admin-specific name first (see provider_api_key).
 ADMIN_KEY_PROVIDERS = ("openai", "anthropic")
 # Providers that need credentials or a paid plan aitop can't assume: off
 # unless the user turns them on, so a fresh install shows no broken cards.
-_OPT_IN = ("copilot", "glm", "openrouter", "kimi", "minimax", "openai", "anthropic", "grok")
+_OPT_IN = ("copilot", "glm", "openrouter", "kimi", "minimax", "openai", "anthropic", "grok", "xai")
 REGIONAL_PROVIDERS = ("glm", "kimi", "minimax")
 
 
 def provider_api_key(name: str, pc: "ProviderConfig | None") -> str | None:
     if pc and pc.api_key:
         return pc.api_key
+    if name == "xai":
+        # The billing routes take only a management key, which xAI's own docs
+        # export as XAI_MANAGEMENT_KEY. XAI_API_KEY is an inference key in
+        # every xAI SDK, and the Management API always refuses one, so it is
+        # deliberately not a fallback here.
+        return os.environ.get("XAI_MANAGEMENT_KEY") or None
     names = [name.upper() + "_API_KEY"]
     if name in ADMIN_KEY_PROVIDERS:
         # ANTHROPIC_API_KEY / OPENAI_API_KEY are, in most shells, an ordinary
@@ -339,6 +345,9 @@ def default_config_toml() -> str:
         if name in ADMIN_KEY_PROVIDERS:
             lines.append("# Needs an admin key (or a usage-scoped one): set api_key through")
             lines.append(f"# the web Menu, or use {name.upper()}_ADMIN_KEY. A plain API key is refused.")
+        elif name == "xai":
+            lines.append("# Needs a management key (console.x.ai → Settings → Management Keys):")
+            lines.append("# set api_key through the web Menu, or use XAI_MANAGEMENT_KEY.")
         elif name in API_KEY_PROVIDERS:
             lines.append(f"# Set api_key through the web Menu, or use {name.upper()}_API_KEY.")
         if name in REGIONAL_PROVIDERS:
